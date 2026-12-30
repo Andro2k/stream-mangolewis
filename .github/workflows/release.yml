@@ -1,0 +1,43 @@
+name: Publicar instalador
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Revisar plantilla
+        shell: pwsh
+        run: |
+          $json = Get-Content .\Mangolewis.template.json -Raw
+          $null = $json | ConvertFrom-Json -AsHashtable
+          if ($json -match '[A-Z]:(/|\\\\)Users') { throw 'La plantilla tiene rutas de tu PC' }
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Compilar
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles}\Inno Setup *\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw 'No se encontro ISCC.exe' }
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          & $iscc.FullName "/DVersion=$version" "/FMangolewis-Setup-$version" .\Mangolewis2027.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Fallo la compilacion' }
+
+      - name: Crear release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = (Get-Item .\Output\*.exe).FullName
+          gh release create $env:GITHUB_REF_NAME $exe --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el release' }
