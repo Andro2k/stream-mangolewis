@@ -799,7 +799,7 @@
             "id": "browser_source",
             "versioned_id": "browser_source",
             "settings": {
-                "url": "https://botrix.live/widgets/chat/?bid=GF6f5Hb%2F4uEV%2BqUEmj%2FOUw&bots=true&emojis=true&hideCommands=false&hideMessages=true&hideMessagesSeconds=60&fontSize=22&trovo=false&twitch=false&youtube=false&kick=true&livespace=false&platformIcon=true&theme=aurora",
+                "url": "",
                 "width": 500,
                 "height": 1080
             },
@@ -3776,7 +3776,7 @@
             "id": "browser_source",
             "versioned_id": "browser_source",
             "settings": {
-                "url": "http://localhost:8090/overlay",
+                "url": "",
                 "width": 1920,
                 "height": 1080,
                 "reroute_audio": true
